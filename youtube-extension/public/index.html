@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Login</title>
+</head>
+<body>
+<h2>Login with Google</h2>
+<button id="loginBtn">Login</button>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import {
+    getFirestore,
+    doc,
+    setDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC8dl4TFqZuyu_DhLtajK3GYVq-Oc5v7zw",
+    authDomain: "friend-recommend-272a3.firebaseapp.com",
+    projectId: "friend-recommend-272a3",
+    storageBucket: "friend-recommend-272a3.firebasestorage.app",
+    messagingSenderId: "654462284195",
+    appId: "1:654462284195:web:f9febd2782ea80bf212a16"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const provider = new GoogleAuthProvider();
+
+  document.getElementById("loginBtn").onclick = async () => {
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    console.log("Logged in UID:", user.uid);
+
+    await setDoc(doc(db, "activeSessions", user.uid), {
+      email: user.email,
+      updatedAt: serverTimestamp()
+    });
+
+    alert("Login successful. You can close this tab.");
+  };
+</script>
+</body>
+</html>
